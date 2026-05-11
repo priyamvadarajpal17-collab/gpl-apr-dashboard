@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Godrej APR & Land Cost Dashboard</title>
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --panel: #ffffff;
+      --ink: #111111;
+      --muted: #666666;
+      --line: #d9d9d6;
+      --soft: #eeeeeb;
+      --black: #000000;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 28px;
+    }
+
+    .dashboard {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .logo-box {
+      width: 128px;
+      height: 54px;
+      border: 1.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      font-size: 23px;
+      background: #fff;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1.2px;
+      line-height: 1.05;
+    }
+
+    .tag {
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .input-panel {
+      padding: 22px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-title h2 {
+      font-size: 18px;
+      letter-spacing: -0.4px;
+    }
+
+    .panel-title span {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+    }
+
+    .field {
+      margin-bottom: 17px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    label small {
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 16px;
+      outline: none;
+      background: #fafafa;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    input:focus {
+      border-color: var(--ink);
+      background: #fff;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .primary {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .secondary {
+      background: var(--soft);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .main {
+      display: grid;
+      gap: 22px;
+    }
+
+    .hero-card {
+      background: #050505;
+      color: #fff;
+      padding: 30px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .hero-card h2 {
+      font-size: 34px;
+      letter-spacing: -1.2px;
+      line-height: 1.05;
+      margin-bottom: 12px;
+    }
+
+    .hero-card p {
+      color: #cccccc;
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 650px;
+    }
+
+    .big-number {
+      text-align: right;
+    }
+
+    .big-number .label {
+      color: #bcbcbc;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .big-number .value {
+      font-size: 58px;
+      font-weight: 900;
+      letter-spacing: -2px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .kpi {
+      padding: 22px;
+      min-height: 145px;
+    }
+
+    .kpi .kpi-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .kpi .kpi-value {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .kpi .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .calc-card {
+      padding: 24px;
+    }
+
+    .section-heading {
+      font-size: 20px;
+      letter-spacing: -0.5px;
+      margin-bottom: 18px;
+    }
+
+    .flow {
+      display: grid;
+      gap: 13px;
+    }
+
+    .flow-step {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      background: #fbfbfa;
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .flow-step .name {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .flow-step .formula {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .flow-step .amount {
+      font-size: 20px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .table tr {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table tr:last-child {
+      border-bottom: none;
+    }
+
+    .table td {
+      padding: 13px 0;
+      vertical-align: top;
+    }
+
+    .table td:first-child {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .table td:last-child {
+      text-align: right;
+      font-weight: 900;
+    }
+
+    .takeaway {
+      padding: 24px;
+      background: #ffffff;
+      border-left: 8px solid #000;
+    }
+
+    .takeaway h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+
+    .takeaway p {
+      color: #333;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .bar-wrap {
+      margin-top: 18px;
+      display: grid;
+      gap: 13px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 95px;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .bar-track {
+      height: 13px;
+      background: var(--soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: #000;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1100px) {
+      .layout, .hero-card, .two-col {
+        grid-template-columns: 1fr;
+      }
+      .input-panel {
+        position: relative;
+        top: auto;
+      }
+      .big-number {
+        text-align: left;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 16px;
+      }
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .bar-row {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      .hero-card h2 {
+        font-size: 28px;
+      }
+      .big-number .value {
+        font-size: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="dashboard">
+    <header class="topbar">
+      <div class="brand">
+        <div>
+          <h1>APR & Land Cost Feasibility Dashboard</h1>
+          <div class="subtitle">Interactive plotted-development calculator for launch APR, project value and backtracked land cost</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="layout">
+      <aside class="panel input-panel">
+        <div class="panel-title">
+          <h2>Input Assumptions</h2>
+          <span>Editable</span>
+        </div>
+
+        <div class="field">
+          <label>Average Market APR <small>₹/sq ft</small></label>
+          <input id="avgApr" type="number" value="3962" />
+        </div>
+
+        <div class="field">
+          <label>Brand Premium <small>%</small></label>
+          <input id="brandPremium" type="number" value="20" />
+        </div>
+
+        <div class="field">
+          <label>Appreciation After 1 Year <small>%</small></label>
+          <input id="appreciation" type="number" value="11" />
+        </div>
+
+        <div class="field">
+          <label>Land Acquired <small>acres</small></label>
+          <input id="landAcres" type="number" value="70" />
+        </div>
+
+        <div class="field">
+          <label>Plot Efficiency <small>%</small></label>
+          <input id="plotEfficiency" type="number" value="57" />
+        </div>
+
+        <div class="field">
+          <label>BV : Cost Ratio <small>x</small></label>
+          <input id="bvCostRatio" type="number" value="3" step="0.1" />
+        </div>
+
+        <div class="button-row">
+          <button class="primary" onclick="calculate()">Update Dashboard</button>
+          <button class="secondary" onclick="resetDefaults()">Reset</button>
+        </div>
+
+        <p class="footer-note">Note: Cost/sq ft is calculated on gross acquired land area. BV is calculated on efficient saleable plot area.</p>
+      </aside>
+
+      <section class="main">
+        <div class="hero-card">
+          <div>
+            <h2>Launch APR-led land feasibility view</h2>
+            <p>The model starts with average market APR, layers Godrej brand premium and one-year appreciation, then converts the final launch APR into BV and backtracks the affordable land cost.</p>
+          </div>
+          <div class="big-number">
+            <div class="label">Final Launch APR</div>
+            <div class="value" id="launchAprHero">₹5,277</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="panel kpi">
+            <div class="kpi-label">Project Value</div>
+            <div class="kpi-value" id="bvKpi">₹917 Cr</div>
+            <div class="kpi-sub">Saleable area × launch APR</div>
+          </div>
+
+          <div class="panel kpi">
+            <div class="kpi-label">Total Cost Allowable</div>
+            <div class="kpi-value" id="costKpi">₹251 Cr</div>
+            <div class="kpi-sub">Backtracked at selected BV:Cost ratio</div>
+          </div>
+
+          <div class="panel kpi">
+            <div class="kpi-label">Cost Per Acre</div>
+            <div class="kpi-value" id="acreCostKpi">₹3.58 Cr</div>
+            <div class="kpi-sub">Total allowable cost ÷ land acquired</div>
+          </div>
+
+          <div class="panel kpi">
+            <div class="kpi-label">Cost Per Sq Ft</div>
+            <div class="kpi-value" id="sqftCostKpi">₹823</div>
+            <div class="kpi-sub">On gross acquired land area</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel calc-card">
+            <h2 class="section-heading">APR Build-Up</h2>
+            <div class="flow">
+              <div class="flow-step">
+                <div>
+                  <div class="name">Average Market APR</div>
+                  <div class="formula">Base market rate</div>
+                </div>
+                <div class="amount" id="marketAprFlow">₹3,962</div>
+              </div>
+
+              <div class="flow-step">
+                <div>
+                  <div class="name">Brand Premium</div>
+                  <div class="formula" id="brandFormula">Base × 1.20</div>
+                </div>
+                <div class="amount" id="premiumAprFlow">₹4,754</div>
+              </div>
+
+              <div class="flow-step">
+                <div>
+                  <div class="name">Appreciated Launch APR</div>
+                  <div class="formula" id="appreciationFormula">Premium APR × 1.11</div>
+                </div>
+                <div class="amount" id="launchAprFlow">₹5,277</div>
+              </div>
+            </div>
+
+            <div class="bar-wrap">
+              <div class="bar-row">
+                <div>Market APR</div>
+                <div class="bar-track"><div class="bar-fill" id="marketBar"></div></div>
+                <div id="marketBarValue">₹3,962</div>
+              </div>
+              <div class="bar-row">
+                <div>Premium APR</div>
+                <div class="bar-track"><div class="bar-fill" id="premiumBar"></div></div>
+                <div id="premiumBarValue">₹4,754</div>
+              </div>
+              <div class="bar-row">
+                <div>Launch APR</div>
+                <div class="bar-track"><div class="bar-fill" id="launchBar"></div></div>
+                <div id="launchBarValue">₹5,277</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel calc-card">
+            <h2 class="section-heading">Land & Cost Backtracking</h2>
+            <table class="table">
+              <tr>
+                <td>Total Land Acquired</td>
+                <td id="landTable">70 acres</td>
+              </tr>
+              <tr>
+                <td>Plot Efficiency</td>
+                <td id="effTable">57%</td>
+              </tr>
+              <tr>
+                <td>Effective Plot Area</td>
+                <td id="effectiveAreaTable">39.90 acres</td>
+              </tr>
+              <tr>
+                <td>Saleable Area</td>
+                <td id="saleableAreaTable">17,38,044 sq ft</td>
+              </tr>
+              <tr>
+                <td>Gross Land Area</td>
+                <td id="grossAreaTable">30,49,200 sq ft</td>
+              </tr>
+              <tr>
+                <td>BV : Cost Ratio</td>
+                <td id="ratioTable">3.0x</td>
+              </tr>
+              <tr>
+                <td>Total Cost Allowable</td>
+                <td id="costTable">₹250.9 Cr</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel takeaway">
+          <h3>Management Takeaway</h3>
+          <p id="takeawayText">At an average APR of ₹3,962/sq ft, applying a 20% brand premium gives ₹4,754/sq ft. With 11% one-year appreciation, the launch APR becomes ₹5,277/sq ft. For a 70-acre parcel at 57% plot efficiency, this implies a project value of ₹917 Cr and a backtracked feasible acquisition cost of ₹4.37 Cr/acre.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const ACRE_TO_SQFT = 43560;
+
+    function getValue(id) {
+      return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function formatIndianNumber(num) {
+      return Math.round(num).toLocaleString('en-IN');
+    }
+
+    function formatRupee(num) {
+      return '₹' + formatIndianNumber(num);
+    }
+
+    function formatCr(num) {
+      return '₹' + num.toLocaleString('en-IN', { maximumFractionDigits: 0 }) + ' Cr';
+    }
+
+    function formatCrDecimal(num) {
+      return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' Cr';
+    }
+
+    function calculate() {
+      const avgApr = getValue('avgApr');
+      const brandPremium = getValue('brandPremium');
+      const appreciation = getValue('appreciation');
+      const landAcres = getValue('landAcres');
+      const plotEfficiency = getValue('plotEfficiency');
+      const bvCostRatio = getValue('bvCostRatio');
+
+      const premiumApr = avgApr * (1 + brandPremium / 100);
+      const launchApr = premiumApr * (1 + appreciation / 100);
+      const effectiveAcres = landAcres * (plotEfficiency / 100);
+      const saleableSqft = effectiveAcres * ACRE_TO_SQFT;
+      const grossSqft = landAcres * ACRE_TO_SQFT;
+      const bvRs = saleableSqft * launchApr;
+      const bvCr = bvRs / 10000000;
+      const totalCostCr = bvCostRatio > 0 ? bvCr / bvCostRatio : 0;
+      const costPerAcreCr = landAcres > 0 ? totalCostCr / landAcres : 0;
+      const costPerSqft = grossSqft > 0 ? (totalCostCr * 10000000) / grossSqft : 0;
+
+      document.getElementById('launchAprHero').innerText = formatRupee(launchApr);
+      document.getElementById('bvKpi').innerText = formatCr(bvCr);
+      document.getElementById('costKpi').innerText = formatCr(totalCostCr);
+      document.getElementById('acreCostKpi').innerText = formatCrDecimal(costPerAcreCr);
+      document.getElementById('sqftCostKpi').innerText = formatRupee(costPerSqft);
+
+      document.getElementById('marketAprFlow').innerText = formatRupee(avgApr);
+      document.getElementById('premiumAprFlow').innerText = formatRupee(premiumApr);
+      document.getElementById('launchAprFlow').innerText = formatRupee(launchApr);
+      document.getElementById('brandFormula').innerText = `Base × ${(1 + brandPremium / 100).toFixed(2)}`;
+      document.getElementById('appreciationFormula').innerText = `Premium APR × ${(1 + appreciation / 100).toFixed(2)}`;
+
+      document.getElementById('marketBarValue').innerText = formatRupee(avgApr);
+      document.getElementById('premiumBarValue').innerText = formatRupee(premiumApr);
+      document.getElementById('launchBarValue').innerText = formatRupee(launchApr);
+
+      const maxApr = Math.max(avgApr, premiumApr, launchApr, 1);
+      document.getElementById('marketBar').style.width = `${(avgApr / maxApr) * 100}%`;
+      document.getElementById('premiumBar').style.width = `${(premiumApr / maxApr) * 100}%`;
+      document.getElementById('launchBar').style.width = `${(launchApr / maxApr) * 100}%`;
+
+      document.getElementById('landTable').innerText = `${landAcres.toLocaleString('en-IN')} acres`;
+      document.getElementById('effTable').innerText = `${plotEfficiency}%`;
+      document.getElementById('effectiveAreaTable').innerText = `${effectiveAcres.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} acres`;
+      document.getElementById('saleableAreaTable').innerText = `${formatIndianNumber(saleableSqft)} sq ft`;
+      document.getElementById('grossAreaTable').innerText = `${formatIndianNumber(grossSqft)} sq ft`;
+      document.getElementById('ratioTable').innerText = `${bvCostRatio.toFixed(1)}x`;
+      document.getElementById('costTable').innerText = formatCrDecimal(totalCostCr);
+
+      document.getElementById('takeawayText').innerText = `At an average APR of ${formatRupee(avgApr)}/sq ft, applying a ${brandPremium}% brand premium gives ${formatRupee(premiumApr)}/sq ft. With ${appreciation}% one-year appreciation, the launch APR becomes ${formatRupee(launchApr)}/sq ft. For a ${landAcres}-acre parcel at ${plotEfficiency}% plot efficiency, this implies a project value of ${formatCr(bvCr)} and a backtracked feasible acquisition cost of ${formatCrDecimal(costPerAcreCr)}/acre.`;
+    }
+
+    function resetDefaults() {
+      document.getElementById('avgApr').value = 3962;
+      document.getElementById('brandPremium').value = 20;
+      document.getElementById('appreciation').value = 11;
+      document.getElementById('landAcres').value = 70;
+      document.getElementById('plotEfficiency').value = 57;
+      document.getElementById('bvCostRatio').value = 3;
+      calculate();
+    }
+
+    document.querySelectorAll('input').forEach(input => {
+      input.addEventListener('input', calculate);
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
